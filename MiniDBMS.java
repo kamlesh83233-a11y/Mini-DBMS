@@ -2,10 +2,9 @@ import java.io.*;
 import java.util.*;
 
 public class MiniDBMS {
-
-    // ==============================
+    
     // TWO DATABASES
-    // ==============================
+    
     static ArrayList<HashMap<String, String>> database1 =
             new ArrayList<>();
 
@@ -14,9 +13,8 @@ public class MiniDBMS {
 
     static Scanner sc = new Scanner(System.in);
 
-    // ==============================
     // LOAD FOLDER
-    // ==============================
+    
     static void loadFolder(String folderInput,
                            ArrayList<HashMap<String, String>> database) {
 
@@ -62,6 +60,7 @@ public class MiniDBMS {
                     outerFolder.listFiles();
 
             // Read inner folder
+            
             for (File inner : innerFiles) {
 
                 if (inner.isDirectory()) {
@@ -70,6 +69,7 @@ public class MiniDBMS {
                             inner.listFiles();
 
                     // Read all txt files
+                    
                     for (File file : files) {
 
                         if (file.isFile()) {
@@ -107,6 +107,7 @@ public class MiniDBMS {
                             }
 
                             // Add record
+                            
                             if (!record.isEmpty()) {
 
                                 database.add(record);
@@ -136,9 +137,8 @@ public class MiniDBMS {
         }
     }
 
-    // ==============================
     // DISPLAY RECORDS
-    // ==============================
+
     static void displayRecords(
             ArrayList<HashMap<String, String>> database) {
 
@@ -170,9 +170,8 @@ public class MiniDBMS {
         }
     }
 
-    // ==============================
     // INSERT RECORD
-    // ==============================
+    
     static void insertRecord(
             ArrayList<HashMap<String, String>> database) {
 
@@ -209,9 +208,8 @@ public class MiniDBMS {
                 "\nRecord Inserted!");
     }
 
-    // ==============================
     // DELETE RECORD
-    // ==============================
+    
     static void deleteRecord(
             ArrayList<HashMap<String, String>> database) {
 
@@ -256,9 +254,8 @@ public class MiniDBMS {
         }
     }
 
-    // ==============================
     // UPDATE RECORD
-    // ==============================
+    
     static void updateRecord(
             ArrayList<HashMap<String, String>> database) {
 
@@ -312,9 +309,8 @@ public class MiniDBMS {
         }
     }
 
-    // ==============================
     // SORT RECORDS
-    // ==============================
+
     static void sortRecords(
             ArrayList<HashMap<String, String>> database) {
 
@@ -334,9 +330,7 @@ public class MiniDBMS {
                 "\nRecords Sorted!");
     }
 
-    // ==============================
     // SIMPLE QUERY
-    // ==============================
     static void runQuery(
             ArrayList<HashMap<String, String>> database) {
 
@@ -404,9 +398,8 @@ public class MiniDBMS {
         }
     }
 
-    // ==============================
     // JOIN TABLES
-    // ==============================
+    
     static void joinTables() {
 
         System.out.println(
@@ -453,9 +446,8 @@ public class MiniDBMS {
         }
     }
 
-    // ==============================
     // EXECUTION TIME
-    // ==============================
+
     static void executionTime(
             ArrayList<HashMap<String, String>> database) {
 
@@ -473,9 +465,8 @@ public class MiniDBMS {
                         + " nanoseconds");
     }
 
-    // ==============================
     // SELECT TABLE
-    // ==============================
+
     static ArrayList<HashMap<String, String>>
     selectDatabase() {
 
@@ -504,9 +495,8 @@ public class MiniDBMS {
         return database2;
     }
 
-    // ==============================
     // MAIN FUNCTION
-    // ==============================
+    
     public static void main(String[] args) {
 
         System.out.println(
