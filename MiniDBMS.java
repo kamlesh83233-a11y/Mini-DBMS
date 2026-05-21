@@ -2,9 +2,9 @@ import java.io.*;
 import java.util.*;
 
 public class MiniDBMS {
-    
+
     // TWO DATABASES
-    
+
     static ArrayList<HashMap<String, String>> database1 =
             new ArrayList<>();
 
@@ -13,10 +13,11 @@ public class MiniDBMS {
 
     static Scanner sc = new Scanner(System.in);
 
-    // LOAD FOLDER
-    
-    static void loadFolder(String folderInput,
-                           ArrayList<HashMap<String, String>> database) {
+    // LOAD FOLDER DATA
+
+    static void loadFolder(
+            String folderInput,
+            ArrayList<HashMap<String, String>> database) {
 
         try {
 
@@ -48,7 +49,8 @@ public class MiniDBMS {
 
             if (actualFolderName.equals("")) {
 
-                System.out.println("\nFolder Not Found!");
+                System.out.println(
+                        "\nFolder Not Found!");
 
                 return;
             }
@@ -60,7 +62,6 @@ public class MiniDBMS {
                     outerFolder.listFiles();
 
             // Read inner folder
-            
             for (File inner : innerFiles) {
 
                 if (inner.isDirectory()) {
@@ -69,7 +70,6 @@ public class MiniDBMS {
                             inner.listFiles();
 
                     // Read all txt files
-                    
                     for (File file : files) {
 
                         if (file.isFile()) {
@@ -106,8 +106,6 @@ public class MiniDBMS {
                                 }
                             }
 
-                            // Add record
-                            
                             if (!record.isEmpty()) {
 
                                 database.add(record);
@@ -123,11 +121,7 @@ public class MiniDBMS {
                     "\nFolder Loaded Successfully!");
 
             System.out.println(
-                    "Loaded Folder: "
-                            + actualFolderName);
-
-            System.out.println(
-                    "Total Records: "
+                    "Total Records Loaded: "
                             + database.size());
 
         } catch (Exception e) {
@@ -170,10 +164,144 @@ public class MiniDBMS {
         }
     }
 
+    // SAVE DATABASE TO FOLDER
+
+    static void saveDatabaseToFolder(
+            ArrayList<HashMap<String, String>> database,
+            String folderName) {
+
+        try {
+
+            String actualFolderName = "";
+
+            File currentDir = new File(".");
+
+            File[] folders = currentDir.listFiles();
+
+            // Find matching folder
+            for (File f : folders) {
+
+                if (f.isDirectory()) {
+
+                    if (f.getName()
+                            .toLowerCase()
+                            .contains(folderName.toLowerCase())) {
+
+                        actualFolderName = f.getName();
+
+                        break;
+                    }
+                }
+            }
+
+            File outerFolder =
+                    new File(actualFolderName);
+
+            File[] innerFiles =
+                    outerFolder.listFiles();
+
+            File innerFolder = null;
+
+            for (File f : innerFiles) {
+
+                if (f.isDirectory()) {
+
+                    innerFolder = f;
+
+                    break;
+                }
+            }
+
+            if (innerFolder == null) {
+
+                System.out.println(
+                        "\nInner Folder Not Found!");
+
+                return;
+            }
+
+            // Delete old files
+            File[] oldFiles =
+                    innerFolder.listFiles();
+
+            for (File file : oldFiles) {
+
+                file.delete();
+            }
+
+            // Create updated files
+            for (int i = 0; i < database.size(); i++) {
+
+                FileWriter fw =
+                        new FileWriter(
+                                innerFolder
+                                        + "/"
+                                        + i
+                                        + ".txt");
+
+                HashMap<String, String> record =
+                        database.get(i);
+
+                for (String key : record.keySet()) {
+
+                    fw.write(
+                            key
+                                    + ":"
+                                    + record.get(key)
+                                    + ",\n");
+                }
+
+                fw.close();
+            }
+
+            System.out.println(
+                    "\nChanges Saved Permanently!");
+
+        } catch (Exception e) {
+
+            System.out.println(
+                    "\nError Saving Database!");
+        }
+    }
+
+    // MAKE CHANGE FUNCTION
+
+    static void makeChange(
+            ArrayList<HashMap<String, String>> database,
+            String folderName) {
+
+        System.out.println(
+                "\nDo you want to save changes permanently?");
+
+        System.out.println("1. Yes");
+        System.out.println("2. No");
+
+        System.out.print("Enter Choice: ");
+
+        int choice =
+                sc.nextInt();
+
+        sc.nextLine();
+
+        if (choice == 1) {
+
+            saveDatabaseToFolder(
+                    database,
+                    folderName);
+        }
+
+        else {
+
+            System.out.println(
+                    "\nChanges kept only in RAM!");
+        }
+    }
+
     // INSERT RECORD
-    
+
     static void insertRecord(
-            ArrayList<HashMap<String, String>> database) {
+            ArrayList<HashMap<String, String>> database,
+            String folderName) {
 
         HashMap<String, String> newRecord =
                 new HashMap<>();
@@ -181,7 +309,8 @@ public class MiniDBMS {
         System.out.print(
                 "\nHow many fields? ");
 
-        int n = sc.nextInt();
+        int n =
+                sc.nextInt();
 
         sc.nextLine();
 
@@ -206,12 +335,15 @@ public class MiniDBMS {
 
         System.out.println(
                 "\nRecord Inserted!");
+
+        makeChange(database, folderName);
     }
 
     // DELETE RECORD
-    
+
     static void deleteRecord(
-            ArrayList<HashMap<String, String>> database) {
+            ArrayList<HashMap<String, String>> database,
+            String folderName) {
 
         System.out.print(
                 "\nEnter Header: ");
@@ -243,6 +375,8 @@ public class MiniDBMS {
                 System.out.println(
                         "\nRecord Deleted!");
 
+                makeChange(database, folderName);
+
                 break;
             }
         }
@@ -257,7 +391,8 @@ public class MiniDBMS {
     // UPDATE RECORD
     
     static void updateRecord(
-            ArrayList<HashMap<String, String>> database) {
+            ArrayList<HashMap<String, String>> database,
+            String folderName) {
 
         System.out.print(
                 "\nEnter Search Header: ");
@@ -299,6 +434,10 @@ public class MiniDBMS {
 
                 System.out.println(
                         "\nRecord Updated!");
+
+                makeChange(database, folderName);
+
+                break;
             }
         }
 
@@ -312,7 +451,8 @@ public class MiniDBMS {
     // SORT RECORDS
 
     static void sortRecords(
-            ArrayList<HashMap<String, String>> database) {
+            ArrayList<HashMap<String, String>> database,
+            String folderName) {
 
         System.out.print(
                 "\nEnter Header For Sorting: ");
@@ -328,14 +468,18 @@ public class MiniDBMS {
 
         System.out.println(
                 "\nRecords Sorted!");
+
+        makeChange(database, folderName);
     }
 
     // SIMPLE QUERY
+
     static void runQuery(
             ArrayList<HashMap<String, String>> database) {
 
         System.out.println(
                 "\nExample Query:");
+
         System.out.println(
                 "SELECT Name WHERE RollNo=250231018");
 
@@ -378,7 +522,8 @@ public class MiniDBMS {
                                 .equals(whereValue)) {
 
                     System.out.println(
-                            selectPart + " : "
+                            selectPart
+                                    + " : "
                                     + record.get(selectPart));
 
                     found = true;
@@ -398,12 +543,12 @@ public class MiniDBMS {
         }
     }
 
-    // JOIN TABLES
-    
-    static void joinTables() {
+    // INNER JOIN
+
+    static void innerJoin() {
 
         System.out.println(
-                "\n===== JOIN RESULT =====");
+                "\n===== INNER JOIN =====");
 
         boolean found = false;
 
@@ -446,6 +591,92 @@ public class MiniDBMS {
         }
     }
 
+    // FULL OUTER JOIN
+
+    static void fullOuterJoin() {
+
+        System.out.println(
+                "\n===== FULL OUTER JOIN =====");
+
+        HashSet<String> matched =
+                new HashSet<>();
+
+        // INNER + LEFT PART
+        for (HashMap<String, String> r1 : database1) {
+
+            boolean found = false;
+
+            for (HashMap<String, String> r2 : database2) {
+
+                if (r1.containsKey("RollNo")
+                        &&
+                        r2.containsKey("RollNo")
+                        &&
+                        r1.get("RollNo")
+                                .equals(r2.get("RollNo"))) {
+
+                    found = true;
+
+                    matched.add(r2.get("RollNo"));
+
+                    HashMap<String, String> joined =
+                            new HashMap<>();
+
+                    joined.putAll(r1);
+
+                    joined.putAll(r2);
+
+                    for (String key : joined.keySet()) {
+
+                        System.out.println(
+                                key + " : "
+                                        + joined.get(key));
+                    }
+
+                    System.out.println();
+                }
+            }
+
+            // Left unmatched
+            if (!found) {
+
+                for (String key : r1.keySet()) {
+
+                    System.out.println(
+                            key + " : "
+                                    + r1.get(key));
+                }
+
+                System.out.println(
+                        "RIGHT TABLE DATA : NULL");
+
+                System.out.println();
+            }
+        }
+
+        // Right unmatched
+        for (HashMap<String, String> r2 : database2) {
+
+            String roll =
+                    r2.get("RollNo");
+
+            if (!matched.contains(roll)) {
+
+                System.out.println(
+                        "LEFT TABLE DATA : NULL");
+
+                for (String key : r2.keySet()) {
+
+                    System.out.println(
+                            key + " : "
+                                    + r2.get(key));
+                }
+
+                System.out.println();
+            }
+        }
+    }
+
     // EXECUTION TIME
 
     static void executionTime(
@@ -465,7 +696,7 @@ public class MiniDBMS {
                         + " nanoseconds");
     }
 
-    // SELECT TABLE
+    // SELECT DATABASE
 
     static ArrayList<HashMap<String, String>>
     selectDatabase() {
@@ -495,6 +726,35 @@ public class MiniDBMS {
         return database2;
     }
 
+    // GET FOLDER NAME
+
+    static String getFolderName() {
+
+        System.out.println(
+                "\nSelect Folder");
+
+        System.out.println(
+                "1. MCASampleData1");
+
+        System.out.println(
+                "2. MCASampleData2");
+
+        System.out.print(
+                "Enter Choice: ");
+
+        int choice =
+                sc.nextInt();
+
+        sc.nextLine();
+
+        if (choice == 1) {
+
+            return "MCASampleData1";
+        }
+
+        return "MCASampleData2";
+    }
+
     // MAIN FUNCTION
     
     public static void main(String[] args) {
@@ -520,7 +780,7 @@ public class MiniDBMS {
 
         loadFolder(folder2, database2);
 
-        // Menu
+        // MENU
         while (true) {
 
             System.out.println(
@@ -545,13 +805,16 @@ public class MiniDBMS {
                     "6. Run Query");
 
             System.out.println(
-                    "7. Join Tables");
+                    "7. Inner Join");
 
             System.out.println(
-                    "8. Execution Time");
+                    "8. Full Outer Join");
 
             System.out.println(
-                    "9. Exit");
+                    "9. Execution Time");
+
+            System.out.println(
+                    "10. Exit");
 
             System.out.print(
                     "\nEnter Choice: ");
@@ -572,29 +835,61 @@ public class MiniDBMS {
 
                 case 2:
 
+                    ArrayList<HashMap<String, String>>
+                            insertDB =
+                            selectDatabase();
+
+                    String insertFolder =
+                            getFolderName();
+
                     insertRecord(
-                            selectDatabase());
+                            insertDB,
+                            insertFolder);
 
                     break;
 
                 case 3:
 
+                    ArrayList<HashMap<String, String>>
+                            deleteDB =
+                            selectDatabase();
+
+                    String deleteFolder =
+                            getFolderName();
+
                     deleteRecord(
-                            selectDatabase());
+                            deleteDB,
+                            deleteFolder);
 
                     break;
 
                 case 4:
 
+                    ArrayList<HashMap<String, String>>
+                            updateDB =
+                            selectDatabase();
+
+                    String updateFolder =
+                            getFolderName();
+
                     updateRecord(
-                            selectDatabase());
+                            updateDB,
+                            updateFolder);
 
                     break;
 
                 case 5:
 
+                    ArrayList<HashMap<String, String>>
+                            sortDB =
+                            selectDatabase();
+
+                    String sortFolder =
+                            getFolderName();
+
                     sortRecords(
-                            selectDatabase());
+                            sortDB,
+                            sortFolder);
 
                     break;
 
@@ -607,18 +902,24 @@ public class MiniDBMS {
 
                 case 7:
 
-                    joinTables();
+                    innerJoin();
 
                     break;
 
                 case 8:
+
+                    fullOuterJoin();
+
+                    break;
+
+                case 9:
 
                     executionTime(
                             selectDatabase());
 
                     break;
 
-                case 9:
+                case 10:
 
                     System.out.println(
                             "\nExiting...");
